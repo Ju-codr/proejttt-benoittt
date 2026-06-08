@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENENSYS · Sales Intelligence</title>
+  <link rel="stylesheet" href="style.css?v=3.0.0" />
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <img src="logo.png" alt="ENENSYS" class="auth-logo-img" />
+      <div class="auth-logo-name">ENENSYS</div>
+      <div class="auth-logo-tagline">Sales Intelligence</div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Create Account</button>
+    </div>
+    <div id="auth-error"   class="alert alert-error"   style="display:none"></div>
+    <div id="auth-success" class="alert alert-success" style="display:none"></div>
+    <div id="tab-login">
+      <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="your@enensys.com" /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="••••••••" /></div>
+      <button class="btn btn-primary btn-full" id="btn-login" onclick="login()">Sign In</button>
+    </div>
+    <div id="tab-register" style="display:none">
+      <div class="form-group"><label>Full Name</label><input type="text" id="reg-name" placeholder="John Smith" /></div>
+      <div class="form-group"><label>ENENSYS Email</label><input type="email" id="reg-email" placeholder="your@enensys.com" /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="reg-password" placeholder="Min. 8 characters" /></div>
+      <button class="btn btn-primary btn-full" id="btn-register" onclick="register()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="logo.png" alt="ENENSYS" class="sidebar-logo-img" />
+        <div>
+          <div class="sidebar-logo-name">ENENSYS</div>
+          <div class="sidebar-logo-sub">Sales Intel</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">Menu</div>
+        <div class="nav-item active" id="nav-dashboard"     onclick="showPage('dashboard')"><span class="nav-icon">⊞</span> Dashboard</div>
+        <div class="nav-item"        id="nav-prospects"     onclick="showPage('prospects')"><span class="nav-icon">◉</span> Prospects</div>
+        <div class="nav-item"        id="nav-companies"     onclick="showPage('companies')"><span class="nav-icon">🏢</span> Companies</div>
+        <div class="nav-item"        id="nav-opportunities" onclick="showPage('opportunities')"><span class="nav-icon">💰</span> Opportunities</div>
+        <div class="nav-section">Account</div>
+        <div class="nav-item"        id="nav-profile"       onclick="showPage('profile')"><span class="nav-icon">👤</span> <span id="sidebar-username">Profile</span></div>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="signout-btn" onclick="logout()">⎋ Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div><div class="page-title">Dashboard</div><div class="page-subtitle">Welcome back, <span id="dash-username"></span></div></div>
+          <button class="btn btn-primary" onclick="openModal('prospect')">+ New Prospect</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Prospects</span><span class="stat-icon">◉</span></div><div class="stat-value" id="stat-prospects">0</div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Companies</span><span class="stat-icon">🏢</span></div><div class="stat-value" id="stat-companies">0</div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Opportunities</span><span class="stat-icon">💰</span></div><div class="stat-value" id="stat-opps">0</div></div>
+          <div class="stat-card"><div class="stat-top"><span class="stat-label">Pipeline (€)</span><span class="stat-icon">↑</span></div><div class="stat-value" id="stat-pipeline">0</div></div>
+        </div>
+        <div class="dash-grid">
+          <div><div class="section-title">Recent Prospects</div><div id="dash-prospects"></div></div>
+          <div><div class="section-title">Active Opportunities</div><div id="dash-opps"></div></div>
+        </div>
+      </div>
+
+      <!-- PROSPECTS -->
+      <div class="page" id="page-prospects">
+        <div class="page-header">
+          <div><div class="page-title">Prospects</div><div class="page-subtitle" id="prospects-count">0 prospects</div></div>
+          <button class="btn btn-primary" onclick="openModal('prospect')">+ New Prospect</button>
+        </div>
+        <div class="filters-bar">
+          <input type="text" id="filter-prospects" placeholder="🔍 Search..." oninput="filterProspects()" class="filter-input" />
+          <select id="filter-vertical" onchange="filterProspects()" class="filter-select">
+            <option value="">All Verticals</option>
+            <option>Critical Communications</option>
+            <option>Satellite Networks</option>
+            <option>Terrestrial Networks</option>
+            <option>Streaming</option>
+            <option>Targeted Advertising</option>
+            <option>Defence &amp; Space</option>
+            <option>Test &amp; Monitoring</option>
+          </select>
+          <select id="filter-status" onchange="filterProspects()" class="filter-select">
+            <option value="">All Statuses</option>
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="qualified">Qualified</option>
+            <option value="opportunity">Opportunity</option>
+            <option value="customer">Customer</option>
+            <option value="lost">Lost</option>
+          </select>
+        </div>
+        <div id="prospects-list"></div>
+      </div>
+
+      <!-- COMPANIES -->
+      <div class="page" id="page-companies">
+        <div class="page-header">
+          <div><div class="page-title">Companies</div><div class="page-subtitle" id="companies-count">0 companies</div></div>
+          <button class="btn btn-primary" onclick="openModal('company')">+ New Company</button>
+        </div>
+        <div id="companies-list"></div>
+      </div>
+
+      <!-- OPPORTUNITIES -->
+      <div class="page" id="page-opportunities">
+        <div class="page-header">
+          <div><div class="page-title">Opportunities</div><div class="page-subtitle" id="opps-count">0 opportunities</div></div>
+          <button class="btn btn-primary" onclick="openModal('opportunity')">+ New Opportunity</button>
+        </div>
+        <div id="pipeline-board"></div>
+      </div>
+
+      <!-- PROSPECT DETAIL -->
+      <div class="page" id="page-prospect-detail">
+        <div class="back-link" onclick="showPage('prospects')">← Back to Prospects</div>
+        <div id="prospect-detail-content"></div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="page" id="page-profile">
+        <div class="page-header"><div class="page-title">My Profile</div></div>
+        <div class="profile-card" id="profile-content"></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODAL: PROSPECT -->
+<div class="modal-overlay" id="modal-prospect">
+  <div class="modal">
+    <div class="modal-header"><h3>New Prospect</h3><button class="modal-close" onclick="closeModal('prospect')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>First Name *</label><input type="text" id="p-firstname" placeholder="John" /></div>
+        <div class="form-group"><label>Last Name *</label><input type="text" id="p-lastname" placeholder="Smith" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Job Title</label><input type="text" id="p-role" placeholder="CTO, Head of Networks..." /></div>
+        <div class="form-group"><label>Email</label><input type="email" id="p-email" placeholder="j.smith@company.com" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Company</label><select id="p-company"><option value="">Select...</option></select></div>
+        <div class="form-group"><label>Country</label><input type="text" id="p-country" placeholder="France, Germany..." /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>ENENSYS Vertical</label>
+          <select id="p-vertical">
+            <option value="">Select...</option>
+            <option>Critical Communications</option>
+            <option>Satellite Networks</option>
+            <option>Terrestrial Networks</option>
+            <option>Streaming</option>
+            <option>Targeted Advertising</option>
+            <option>Defence &amp; Space</option>
+            <option>Test &amp; Monitoring</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Source</label>
+          <select id="p-source">
+            <option value="">Select...</option>
+            <option>LinkedIn</option>
+            <option>Event / Trade Show</option>
+            <option>Referral</option>
+            <option>Inbound</option>
+            <option>Cold Outreach</option>
+            <option>Partner</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>LinkedIn</label><input type="url" id="p-linkedin" placeholder="https://linkedin.com/in/..." /></div>
+      <div class="form-group"><label>Notes</label><textarea id="p-notes" rows="2" placeholder="Context, key points..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('prospect')">Cancel</button>
+      <button class="btn btn-primary" id="btn-create-prospect" onclick="createProspect()">+ Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: COMPANY -->
+<div class="modal-overlay" id="modal-company">
+  <div class="modal">
+    <div class="modal-header"><h3>New Company</h3><button class="modal-close" onclick="closeModal('company')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Name *</label><input type="text" id="c-name" placeholder="Orange, Airbus..." /></div>
+        <div class="form-group"><label>Country</label><input type="text" id="c-country" placeholder="France" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Region</label>
+          <select id="c-region">
+            <option value="">Select...</option>
+            <option>EMEA</option><option>APAC</option><option>Americas</option><option>MEA</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Sector</label>
+          <select id="c-sector">
+            <option value="">Select...</option>
+            <option>Broadcast &amp; Media</option>
+            <option>Telecom Operator</option>
+            <option>Government / Defence</option>
+            <option>Public Safety</option>
+            <option>Transport</option>
+            <option>Utilities</option>
+            <option>Satellite Operator</option>
+            <option>System Integrator</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Size</label>
+          <select id="c-size"><option value="">Select...</option><option>SMB</option><option>Mid-Market</option><option>Enterprise</option></select>
+        </div>
+        <div class="form-group"><label>Website</label><input type="url" id="c-website" placeholder="https://..." /></div>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea id="c-notes" rows="2" placeholder="Context, history..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('company')">Cancel</button>
+      <button class="btn btn-primary" id="btn-create-company" onclick="createCompany()">+ Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: OPPORTUNITY -->
+<div class="modal-overlay" id="modal-opportunity">
+  <div class="modal">
+    <div class="modal-header"><h3>New Opportunity</h3><button class="modal-close" onclick="closeModal('opportunity')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Opportunity Name *</label><input type="text" id="o-name" placeholder="Orange – eMBMS Deployment" /></div>
+      <div class="form-row">
+        <div class="form-group"><label>Company</label><select id="o-company"><option value="">Select...</option></select></div>
+        <div class="form-group"><label>Contact</label><select id="o-prospect"><option value="">Select...</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Vertical</label>
+          <select id="o-vertical">
+            <option value="">Select...</option>
+            <option>Critical Communications</option>
+            <option>Satellite Networks</option>
+            <option>Terrestrial Networks</option>
+            <option>Streaming</option>
+            <option>Targeted Advertising</option>
+            <option>Defence &amp; Space</option>
+            <option>Test &amp; Monitoring</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Stage</label>
+          <select id="o-stage">
+            <option value="prospecting">Prospecting</option>
+            <option value="qualification">Qualification</option>
+            <option value="demo">Demo</option>
+            <option value="proposal">Proposal</option>
+            <option value="negotiation">Negotiation</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Amount (€)</label><input type="number" id="o-amount" placeholder="50000" /></div>
+        <div class="form-group"><label>Expected Close</label><input type="date" id="o-close" /></div>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea id="o-notes" rows="2" placeholder="Context, use case..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('opportunity')">Cancel</button>
+      <button class="btn btn-primary" id="btn-create-opp" onclick="createOpportunity()">+ Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ACTIVITY -->
+<div class="modal-overlay" id="modal-activity">
+  <div class="modal">
+    <div class="modal-header"><h3>Log Activity</h3><button class="modal-close" onclick="closeModal('activity')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Type</label>
+          <select id="a-type">
+            <option value="call">📞 Call</option>
+            <option value="email">📧 Email</option>
+            <option value="meeting">🤝 Meeting</option>
+            <option value="demo">🖥 Demo</option>
+            <option value="event">🎪 Event</option>
+            <option value="linkedin">💼 LinkedIn</option>
+            <option value="note">📝 Note</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Date</label><input type="datetime-local" id="a-date" /></div>
+      </div>
+      <div class="form-group"><label>Subject *</label><input type="text" id="a-subject" placeholder="Discovery call, eMBMS Demo..." /></div>
+      <div class="form-group"><label>Notes</label><textarea id="a-body" rows="3" placeholder="Key points, decisions..."></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Outcome</label>
+          <select id="a-outcome">
+            <option value="">-</option>
+            <option value="positive">✅ Positive</option>
+            <option value="neutral">⚪ Neutral</option>
+            <option value="negative">❌ Negative</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Duration (min)</label><input type="number" id="a-duration" placeholder="30" /></div>
+      </div>
+      <div class="form-group"><label>Next Step</label><input type="text" id="a-next" placeholder="Send proposal, Schedule demo..." /></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('activity')">Cancel</button>
+      <button class="btn btn-primary" id="btn-create-activity" onclick="createActivity()">+ Log Activity</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin=""></script>
+<script src="script.js?v=3.0.0"></script>
+</body>
+</html>
